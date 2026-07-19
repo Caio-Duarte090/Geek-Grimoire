@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro de Itens — Geek Grimoire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;600;700&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="particles"></div>
+
+  <header>
+    <nav class="navbar navbar-expand-md fixed-top">
+      <div class="container-fluid px-4">
+        <a class="navbar-brand brand" href="index.html">
+          <img src="resources/web-logo.png" alt="Geek Grimoire logo" />
+          <span>Geek Grimoire</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarLinks">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-center" id="navbarLinks">
+          <ul class="navbar-nav gap-3 py-2 py-md-0" id="navLinks"></ul>
+        </div>
+        <div class="d-flex align-items-center gap-2 ms-3">
+          <div id="navAuth"></div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main style="padding-top:8rem;padding-bottom:4rem;min-height:100vh;">
+    <div class="container">
+
+      <div class="row mb-4">
+        <div class="col-12">
+          <h2 class="section-title"><i class="bi bi-pencil-square me-2"></i>Cadastro de Autores</h2>
+          <p class="section-subtitle">Área restrita — apenas administradores</p>
+          <div class="section-divider mt-3"></div>
+        </div>
+      </div>
+
+      <div id="crudAlert" class="auth-alert mb-4" style="display:none;"></div>
+
+      <div class="crud-form-card mb-5">
+        <h5 class="crud-form-title" id="formTitle"><i class="bi bi-plus-circle me-2"></i>Novo Autor</h5>
+
+        <input type="hidden" id="campoId" />
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="auth-label">Nome *</label>
+            <input type="text" id="campoNome" class="auth-input" placeholder="Nome do autor" />
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="auth-label">Nacionalidade *</label>
+            <input type="text" id="campoNacionalidade" class="auth-input" placeholder="Ex: Americano" />
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="auth-label">Nascimento *</label>
+            <input type="text" id="campoNascimento" class="auth-input" placeholder="Ex: 1922" />
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="auth-label">Falecimento</label>
+            <input type="text" id="campoFalecimento" class="auth-input" placeholder="Ex: 2018 (deixe vazio se vivo)" />
+          </div>
+          <div class="col-12 col-md-4">
+            <label class="auth-label">Gênero / Mídia *</label>
+            <select id="campoGenero" class="auth-input">
+              <option value="">Selecione...</option>
+              <option value="HQ / Super-Herói">HQ / Super-Herói</option>
+              <option value="HQ / Noir">HQ / Noir</option>
+              <option value="HQ / Filosófico">HQ / Filosófico</option>
+              <option value="Livro / Fantasia">Livro / Fantasia</option>
+              <option value="Livro / Fantasia Política">Livro / Fantasia Política</option>
+              <option value="Livro / Ficção Científica">Livro / Ficção Científica</option>
+              <option value="Filme / Ficção Científica">Filme / Ficção Científica</option>
+              <option value="Filme / Drama">Filme / Drama</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="auth-label">Descrição curta *</label>
+            <input type="text" id="campoDescricao" class="auth-input" placeholder="Descrição resumida do autor" />
+          </div>
+          <div class="col-12">
+            <label class="auth-label">Conteúdo detalhado *</label>
+            <textarea id="campoConteudo" class="auth-input auth-textarea" rows="4" placeholder="Biografia completa do autor"></textarea>
+          </div>
+          <div class="col-12">
+            <label class="auth-label">URL da Imagem Principal</label>
+            <input type="text" id="campoImagem" class="auth-input" placeholder="https://..." />
+            <div id="imgPreviewWrap" style="display:none;margin-top:0.75rem;">
+              <p class="auth-label mb-1" style="font-size:0.72rem;">Pré-visualização:</p>
+              <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start;">
+                <div>
+                  <p style="font-size:0.7rem;color:rgba(199,125,255,0.5);margin-bottom:0.3rem;">Carrossel</p>
+                  <div style="width:180px;height:180px;overflow:hidden;border-radius:12px;border:1px solid rgba(199,125,255,0.3);flex-shrink:0;">
+                    <img id="imgPreviewCarousel" src="" alt="Preview" style="width:100%;height:100%;object-fit:cover;object-position:top center;" onerror="document.getElementById('imgPreviewWrap').style.display='none';" />
+                  </div>
+                </div>
+                <div>
+                  <p style="font-size:0.7rem;color:rgba(199,125,255,0.5);margin-bottom:0.3rem;">Card</p>
+                  <div style="width:140px;height:110px;overflow:hidden;border-radius:12px;border:1px solid rgba(199,125,255,0.3);flex-shrink:0;">
+                    <img id="imgPreviewCard" src="" alt="Preview" style="width:100%;height:100%;object-fit:cover;object-position:top center;" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <label class="auth-label d-flex align-items-center gap-2">
+              <input type="checkbox" id="campoDestaque" style="width:16px;height:16px;accent-color:var(--mauve_magic)" />
+              Marcar como destaque (aparece no carrossel)
+            </label>
+          </div>
+        </div>
+
+        <div class="obras-section mt-5">
+          <h5 class="crud-form-title"><i class="bi bi-collection me-2"></i>Obras Vinculadas</h5>
+          <div class="obras-form-wrap">
+            <input type="hidden" id="obraEditIdx" value="" />
+            <div class="row g-3">
+              <div class="col-12 col-md-5">
+                <label class="auth-label">Titulo da Obra *</label>
+                <input type="text" id="obraTitulo" class="auth-input" placeholder="Ex: Homem-Aranha #1" />
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="auth-label">Tipo *</label>
+                <select id="obraTipo" class="auth-input">
+                  <option value="">Selecione...</option>
+                  <option value="HQ">HQ</option>
+                  <option value="Livro">Livro</option>
+                  <option value="Filme">Filme</option>
+                </select>
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="auth-label">URL da Capa</label>
+                <input type="text" id="obraImagem" class="auth-input" placeholder="https://..." />
+              </div>
+              <div class="col-12">
+                <label class="auth-label">Descricao da Obra *</label>
+                <input type="text" id="obraDescricao" class="auth-input" placeholder="Breve sinopse ou descricao" />
+              </div>
+            </div>
+            <div class="d-flex gap-2 mt-3 flex-wrap">
+              <button class="btn btn-hero-primary btn-sm-obra" id="btnAdicionarObra" onclick="adicionarOuEditarObra()">
+                <i class="bi bi-plus-circle me-1"></i>Adicionar Obra
+              </button>
+              <button class="btn btn-hero-secondary btn-sm-obra" onclick="limparFormObra()">
+                <i class="bi bi-x-circle me-1"></i>Limpar
+              </button>
+            </div>
+          </div>
+          <div id="obrasListaWrap" style="margin-top:1.5rem;display:none;">
+            <p class="auth-label mb-2">Obras adicionadas:</p>
+            <div id="obrasLista" class="obras-lista"></div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-3 mt-4 flex-wrap">
+          <button class="btn btn-hero-primary" id="btnInserir" onclick="inserirOuAlterar()">
+            <i class="bi bi-plus-circle me-2"></i>Inserir
+          </button>
+          <button class="btn btn-hero-secondary" id="btnLimpar" onclick="limparForm()">
+            <i class="bi bi-x-circle me-2"></i>Limpar
+          </button>
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <div class="col-12">
+          <h5 class="crud-form-title"><i class="bi bi-list-ul me-2"></i>Autores Cadastrados</h5>
+        </div>
+      </div>
+
+      <div class="crud-table-wrap">
+        <table class="crud-table" id="tabelaAutores">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>Gênero</th>
+              <th>Nacionalidade</th>
+              <th>Obras</th>
+              <th>Destaque</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <div class="modal fade" id="modalObras" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content" style="background:rgba(16,0,43,0.97);border:1px solid rgba(199,125,255,0.2);border-radius:20px;">
+          <div class="modal-header" style="border-bottom:1px solid rgba(199,125,255,0.15);padding:1.25rem 1.5rem;">
+            <h5 class="modal-title" id="modalObrasNome" style="font-family:'Cinzel',serif;color:var(--mauve_magic);font-size:1rem;text-transform:uppercase;letter-spacing:1px;"></h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body" style="padding:1.5rem;">
+            <div class="obras-form-wrap mb-4" id="modalObraForm">
+              <input type="hidden" id="modalObraEditIdx" value="" />
+              <div class="row g-3">
+                <div class="col-12 col-md-5">
+                  <label class="auth-label">Título *</label>
+                  <input type="text" id="modalObraTitulo" class="auth-input" placeholder="Ex: Watchmen" />
+                </div>
+                <div class="col-12 col-md-3">
+                  <label class="auth-label">Tipo *</label>
+                  <select id="modalObraTipo" class="auth-input">
+                    <option value="">Selecione...</option>
+                    <option value="HQ">HQ</option>
+                    <option value="Livro">Livro</option>
+                    <option value="Filme">Filme</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label class="auth-label">URL da Capa</label>
+                  <input type="text" id="modalObraImagem" class="auth-input" placeholder="https://..." />
+                </div>
+                <div class="col-12">
+                  <label class="auth-label">Descrição *</label>
+                  <input type="text" id="modalObraDescricao" class="auth-input" placeholder="Breve sinopse ou descrição" />
+                </div>
+              </div>
+              <div class="d-flex gap-2 mt-3 flex-wrap">
+                <button class="btn btn-hero-primary btn-sm-obra" id="btnModalAdicionarObra" onclick="modalAdicionarOuEditarObra()">
+                  <i class="bi bi-plus-circle me-1"></i>Adicionar Obra
+                </button>
+                <button class="btn btn-hero-secondary btn-sm-obra" onclick="modalLimparFormObra()">
+                  <i class="bi bi-x-circle me-1"></i>Limpar
+                </button>
+              </div>
+            </div>
+            <div id="modalObrasLista"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer id="siteFooter"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      initStorage();
+      buildNavbar(false);
+      buildFooter();
+      initParticles();
+      initNavbarShrink();
+
+      const usuario = getUsuarioLogado();
+
+      if (!usuario) {
+        document.querySelector("main").style.display = "none";
+        mostrarPopupCadastro("Você precisa ter uma conta de administrador para acessar o cadastro de itens.", function() {
+          window.location.href = "index.html";
+        });
+        return;
+      }
+
+      if (!usuario.admin) {
+        document.querySelector("main").style.display = "none";
+        mostrarPopupAcessoRestrito("Esta área é exclusiva para administradores do sistema.", function() {
+          window.location.href = "index.html";
+        });
+        return;
+      }
+
+      renderTabela();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const editId = urlParams.get('edit');
+      if (editId) {
+        setTimeout(function() {
+          prepararEdicao(parseInt(editId));
+        }, 300);
+      }
+
+      document.getElementById("campoImagem").addEventListener("input", function() {
+        atualizarPreviewImagem(this.value.trim());
+      });
+    });
+
+    function atualizarPreviewImagem(url) {
+      var wrap = document.getElementById("imgPreviewWrap");
+      var previewCarousel = document.getElementById("imgPreviewCarousel");
+      var previewCard = document.getElementById("imgPreviewCard");
+      if (!url) { wrap.style.display = "none"; return; }
+      previewCarousel.src = url;
+      previewCard.src = url;
+      previewCarousel.onload = function() { wrap.style.display = "block"; };
+      previewCarousel.onerror = function() { wrap.style.display = "none"; };
+    }
+
+    function renderTabela() {
+      const autores = getAutores();
+      const tbody = document.getElementById("tabelaBody");
+      if (autores.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:rgba(224,170,255,0.5)">Nenhum autor cadastrado.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = autores.map(function(a) {
+        var nObras = (a.obras || []).length;
+        return '<tr>'
+          + '<td class="crud-id">' + a.id + '</td>'
+          + '<td><strong style="color:white">' + a.nome + '</strong></td>'
+          + '<td>' + a.genero + '</td>'
+          + '<td>' + a.nacionalidade + '</td>'
+          + '<td><span style="color:var(--mauve_magic);font-weight:600;">' + nObras + '</span></td>'
+          + '<td>' + (a.destaque ? '<span class="crud-badge-sim">Sim</span>' : '<span class="crud-badge-nao">Não</span>') + '</td>'
+          + '<td>'
+          + '<button class="crud-btn-obras" onclick="abrirModalObras(' + a.id + ')"><i class="bi bi-collection"></i> Obras</button>'
+          + '<button class="crud-btn-edit" onclick="prepararEdicao(' + a.id + ')"><i class="bi bi-pencil"></i> Editar</button>'
+          + '<button class="crud-btn-del" onclick="excluir(' + a.id + ')"><i class="bi bi-trash"></i> Excluir</button>'
+          + '</td></tr>';
+      }).join("");
+    }
+
+    var obrasTemp = [];
+
+    function limparFormObra() {
+      document.getElementById("obraTitulo").value = "";
+      document.getElementById("obraTipo").value = "";
+      document.getElementById("obraImagem").value = "";
+      document.getElementById("obraDescricao").value = "";
+      document.getElementById("obraEditIdx").value = "";
+      document.getElementById("btnAdicionarObra").innerHTML = '<i class="bi bi-plus-circle me-1"></i>Adicionar Obra';
+    }
+
+    function adicionarOuEditarObra() {
+      var titulo = document.getElementById("obraTitulo").value.trim();
+      var tipo = document.getElementById("obraTipo").value;
+      var imagem = document.getElementById("obraImagem").value.trim();
+      var descricao = document.getElementById("obraDescricao").value.trim();
+      var editIdx = document.getElementById("obraEditIdx").value;
+
+      if (!titulo || !tipo || !descricao) {
+        mostrarAlerta("Preencha titulo, tipo e descricao da obra.", "erro");
+        return;
+      }
+
+      var obra = { titulo: titulo, tipo: tipo, imagem: imagem || "", descricao: descricao };
+
+      if (editIdx !== "") {
+        obrasTemp[parseInt(editIdx)] = obra;
+      } else {
+        obra.id = obrasTemp.length + 1;
+        obrasTemp.push(obra);
+      }
+
+      limparFormObra();
+      renderObrasTemp();
+    }
+
+    function renderObrasTemp() {
+      var wrap = document.getElementById("obrasListaWrap");
+      var lista = document.getElementById("obrasLista");
+      if (obrasTemp.length === 0) {
+        wrap.style.display = "none";
+        lista.innerHTML = "";
+        return;
+      }
+      wrap.style.display = "block";
+      lista.innerHTML = obrasTemp.map(function(o, idx) {
+        return '<div class="obra-temp-item">'
+          + (o.imagem
+              ? '<div class="obra-temp-thumb"><img src="' + o.imagem + '" alt="' + o.titulo + '" onerror="this.style.display=&quot;none&quot;"></div>'
+              : '<div class="obra-temp-thumb obra-temp-thumb-empty"><i class="bi bi-image"></i></div>')
+          + '<div class="obra-temp-info">'
+          + '<span class="obra-temp-titulo">' + o.titulo + '</span>'
+          + '<span class="obra-temp-tipo">' + o.tipo + '</span>'
+          + '<span class="obra-temp-desc">' + o.descricao + '</span>'
+          + '</div>'
+          + '<div class="obra-temp-actions">'
+          + '<button class="crud-btn-edit" onclick="editarObraTemp(' + idx + ')"><i class="bi bi-pencil"></i></button>'
+          + '<button class="crud-btn-del" onclick="removerObraTemp(' + idx + ')"><i class="bi bi-trash"></i></button>'
+          + '</div></div>';
+      }).join("");
+    }
+
+    function editarObraTemp(idx) {
+      var o = obrasTemp[idx];
+      document.getElementById("obraTitulo").value = o.titulo;
+      document.getElementById("obraTipo").value = o.tipo;
+      document.getElementById("obraImagem").value = o.imagem || "";
+      document.getElementById("obraDescricao").value = o.descricao;
+      document.getElementById("obraEditIdx").value = idx;
+      document.getElementById("btnAdicionarObra").innerHTML = '<i class="bi bi-check-circle me-1"></i>Salvar Obra';
+      document.querySelector(".obras-form-wrap").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function removerObraTemp(idx) {
+      if (!confirm("Remover esta obra?")) return;
+      obrasTemp.splice(idx, 1);
+      obrasTemp.forEach(function(o, i) { o.id = i + 1; });
+      renderObrasTemp();
+    }
+
+    function limparForm() {
+      document.getElementById("campoId").value = "";
+      document.getElementById("campoNome").value = "";
+      document.getElementById("campoNacionalidade").value = "";
+      document.getElementById("campoNascimento").value = "";
+      document.getElementById("campoFalecimento").value = "";
+      document.getElementById("campoGenero").value = "";
+      document.getElementById("campoDescricao").value = "";
+      document.getElementById("campoConteudo").value = "";
+      document.getElementById("campoImagem").value = "";
+      document.getElementById("campoDestaque").checked = false;
+      document.getElementById("formTitle").innerHTML = '<i class="bi bi-plus-circle me-2"></i>Novo Autor';
+      document.getElementById("btnInserir").innerHTML = '<i class="bi bi-plus-circle me-2"></i>Inserir';
+      atualizarPreviewImagem("");
+      obrasTemp = [];
+      limparFormObra();
+      renderObrasTemp();
+      ocultarAlerta();
+    }
+
+    function inserirOuAlterar() {
+      var id = document.getElementById("campoId").value;
+      var nome = document.getElementById("campoNome").value.trim();
+      var nac = document.getElementById("campoNacionalidade").value.trim();
+      var nasc = document.getElementById("campoNascimento").value.trim();
+      var fal = document.getElementById("campoFalecimento").value.trim();
+      var genero = document.getElementById("campoGenero").value;
+      var desc = document.getElementById("campoDescricao").value.trim();
+      var cont = document.getElementById("campoConteudo").value.trim();
+      var img = document.getElementById("campoImagem").value.trim();
+      var dest = document.getElementById("campoDestaque").checked;
+
+      if (!nome || !nac || !nasc || !genero || !desc || !cont) {
+        mostrarAlerta("Preencha todos os campos obrigatorios (*).","erro");
+        return;
+      }
+
+      var autores = getAutores();
+
+      if (id) {
+        var idx = autores.findIndex(function(a) { return a.id === parseInt(id); });
+        if (idx === -1) { mostrarAlerta("Autor nao encontrado.","erro"); return; }
+        autores[idx].nome = nome;
+        autores[idx].nacionalidade = nac;
+        autores[idx].nascimento = nasc;
+        autores[idx].falecimento = fal || null;
+        autores[idx].genero = genero;
+        autores[idx].descricao = desc;
+        autores[idx].conteudo = cont;
+        autores[idx].imagem_principal = img || autores[idx].imagem_principal;
+        autores[idx].destaque = dest;
+        autores[idx].obras = obrasTemp.slice();
+        setAutores(autores);
+        mostrarAlerta("Autor alterado com sucesso!","ok");
+      } else {
+        var novoId = autores.length > 0 ? Math.max.apply(null, autores.map(function(a){ return a.id; })) + 1 : 1;
+        var novoAutor = {
+          id: novoId,
+          nome: nome,
+          nacionalidade: nac,
+          nascimento: nasc,
+          falecimento: fal || null,
+          genero: genero,
+          descricao: desc,
+          conteudo: cont,
+          imagem_principal: img || "",
+          destaque: dest,
+          obras: obrasTemp.slice()
+        };
+        autores.push(novoAutor);
+        setAutores(autores);
+        mostrarAlerta("Autor inserido com sucesso!","ok");
+      }
+
+      limparForm();
+      renderTabela();
+    }
+
+    function prepararEdicao(autorId) {
+      var autores = getAutores();
+      var a = autores.find(function(x) { return x.id === autorId; });
+      if (!a) {
+        mostrarAlerta('Autor não encontrado.', 'erro');
+        return;
+      }
+
+      document.getElementById("campoId").value = a.id;
+      document.getElementById("campoNome").value = a.nome;
+      document.getElementById("campoNacionalidade").value = a.nacionalidade;
+      document.getElementById("campoNascimento").value = a.nascimento;
+      document.getElementById("campoFalecimento").value = a.falecimento || "";
+      document.getElementById("campoGenero").value = a.genero;
+      document.getElementById("campoDescricao").value = a.descricao;
+      document.getElementById("campoConteudo").value = a.conteudo;
+      document.getElementById("campoImagem").value = a.imagem_principal || "";
+      document.getElementById("campoDestaque").checked = a.destaque;
+      document.getElementById("formTitle").innerHTML = '<i class="bi bi-pencil me-2"></i>Editando: ' + a.nome;
+      document.getElementById("btnInserir").innerHTML = '<i class="bi bi-check-circle me-2"></i>Salvar Alteracoes';
+      atualizarPreviewImagem(a.imagem_principal || "");
+
+      obrasTemp = (a.obras || []).map(function(o, i) {
+        return { id: i + 1, titulo: o.titulo, tipo: o.tipo, imagem: o.imagem || "", descricao: o.descricao };
+      });
+      limparFormObra();
+      renderObrasTemp();
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function excluir(autorId) {
+      if (!confirm("Tem certeza que deseja excluir este autor?")) return;
+      var autores = getAutores();
+      autores = autores.filter(function(a) { return a.id !== autorId; });
+      setAutores(autores);
+      renderTabela();
+      mostrarAlerta("Autor excluido com sucesso!","ok");
+    }
+
+    function mostrarAlerta(msg, tipo) {
+      var el = document.getElementById("crudAlert");
+      el.textContent = msg;
+      el.className = "auth-alert auth-alert-" + tipo;
+      el.style.display = "block";
+      setTimeout(ocultarAlerta, 4000);
+    }
+
+    function ocultarAlerta() {
+      var el = document.getElementById("crudAlert");
+      if (el) el.style.display = "none";
+    }
+
+    var modalAutorId = null;
+
+    function abrirModalObras(autorId) {
+      modalAutorId = autorId;
+      var autores = getAutores();
+      var a = autores.find(function(x) { return x.id === autorId; });
+      if (!a) return;
+      document.getElementById("modalObrasNome").innerHTML = '<i class="bi bi-collection me-2"></i>Obras de ' + a.nome;
+      modalLimparFormObra();
+      renderModalObras();
+      var modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("modalObras"));
+      modal.show();
+    }
+
+    function renderModalObras() {
+      var autores = getAutores();
+      var a = autores.find(function(x) { return x.id === modalAutorId; });
+      var obras = (a && a.obras) ? a.obras : [];
+      var lista = document.getElementById("modalObrasLista");
+
+      if (obras.length === 0) {
+        lista.innerHTML = '<p style="color:rgba(224,170,255,0.45);font-size:0.9rem;text-align:center;padding:1rem 0;">Nenhuma obra cadastrada ainda.</p>';
+        return;
+      }
+
+      lista.innerHTML = '<p class="auth-label mb-2">Obras cadastradas (' + obras.length + '):</p>'
+        + '<div class="obras-lista">'
+        + obras.map(function(o, idx) {
+          return '<div class="obra-temp-item">'
+            + (o.imagem
+                ? '<div class="obra-temp-thumb"><img src="' + o.imagem + '" alt="' + o.titulo + '" onerror="this.style.display=&quot;none&quot;"></div>'
+                : '<div class="obra-temp-thumb obra-temp-thumb-empty"><i class="bi bi-image"></i></div>')
+            + '<div class="obra-temp-info">'
+            + '<span class="obra-temp-titulo">' + o.titulo + '</span>'
+            + '<span class="obra-temp-tipo">' + o.tipo + '</span>'
+            + '<span class="obra-temp-desc">' + o.descricao + '</span>'
+            + '</div>'
+            + '<div class="obra-temp-actions">'
+            + '<button class="crud-btn-edit" onclick="modalEditarObra(' + idx + ')"><i class="bi bi-pencil"></i></button>'
+            + '<button class="crud-btn-del" onclick="modalExcluirObra(' + idx + ')"><i class="bi bi-trash"></i></button>'
+            + '</div></div>';
+        }).join("")
+        + '</div>';
+    }
+
+    function modalLimparFormObra() {
+      document.getElementById("modalObraTitulo").value = "";
+      document.getElementById("modalObraTipo").value = "";
+      document.getElementById("modalObraImagem").value = "";
+      document.getElementById("modalObraDescricao").value = "";
+      document.getElementById("modalObraEditIdx").value = "";
+      document.getElementById("btnModalAdicionarObra").innerHTML = '<i class="bi bi-plus-circle me-1"></i>Adicionar Obra';
+    }
+
+    function modalAdicionarOuEditarObra() {
+      var titulo = document.getElementById("modalObraTitulo").value.trim();
+      var tipo = document.getElementById("modalObraTipo").value;
+      var imagem = document.getElementById("modalObraImagem").value.trim();
+      var descricao = document.getElementById("modalObraDescricao").value.trim();
+      var editIdx = document.getElementById("modalObraEditIdx").value;
+
+      if (!titulo || !tipo || !descricao) {
+        mostrarAlerta("Preencha título, tipo e descrição da obra.", "erro");
+        return;
+      }
+
+      var autores = getAutores();
+      var aIdx = autores.findIndex(function(x) { return x.id === modalAutorId; });
+      if (aIdx === -1) return;
+      if (!autores[aIdx].obras) autores[aIdx].obras = [];
+
+      var obra = { titulo: titulo, tipo: tipo, imagem: imagem || "", descricao: descricao };
+
+      if (editIdx !== "") {
+        var ei = parseInt(editIdx);
+        obra.id = autores[aIdx].obras[ei].id || ei + 1;
+        autores[aIdx].obras[ei] = obra;
+      } else {
+        var maxId = autores[aIdx].obras.length > 0
+          ? Math.max.apply(null, autores[aIdx].obras.map(function(o) { return o.id || 0; })) + 1
+          : 1;
+        obra.id = maxId;
+        autores[aIdx].obras.push(obra);
+      }
+
+      setAutores(autores);
+      renderTabela();
+      modalLimparFormObra();
+      renderModalObras();
+    }
+
+    function modalEditarObra(idx) {
+      var autores = getAutores();
+      var a = autores.find(function(x) { return x.id === modalAutorId; });
+      if (!a || !a.obras[idx]) return;
+      var o = a.obras[idx];
+      document.getElementById("modalObraTitulo").value = o.titulo;
+      document.getElementById("modalObraTipo").value = o.tipo;
+      document.getElementById("modalObraImagem").value = o.imagem || "";
+      document.getElementById("modalObraDescricao").value = o.descricao;
+      document.getElementById("modalObraEditIdx").value = idx;
+      document.getElementById("btnModalAdicionarObra").innerHTML = '<i class="bi bi-check-circle me-1"></i>Salvar Alterações';
+      document.getElementById("modalObraForm").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function modalExcluirObra(idx) {
+      if (!confirm("Excluir esta obra?")) return;
+      var autores = getAutores();
+      var aIdx = autores.findIndex(function(x) { return x.id === modalAutorId; });
+      if (aIdx === -1) return;
+      autores[aIdx].obras.splice(idx, 1);
+      autores[aIdx].obras.forEach(function(o, i) { o.id = i + 1; });
+      setAutores(autores);
+      renderTabela();
+      renderModalObras();
+    }
+  </script>
+</body>
+</html>
